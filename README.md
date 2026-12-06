@@ -50,6 +50,16 @@ cp .env.example .env.local
 
   Check each model's page on fal for current pricing and inputs. Kling's image-to-video ignores `aspect_ratio` and follows the shape of the uploaded image.
 
+**Research models (Ads page):** the ad builder lets you pick one of three models, all through the same `FAL_KEY`. Endpoint ids and settings live in `src/lib/providers/fal-models.ts`, one entry per model, so changing a model is a one-line edit. Prompt rewriting and expansion are switched off so each model runs on its own (the baseline). Known limits, checked on fal's model pages on 1 Dec 2026:
+
+| Key | Model | Note |
+| --- | --- | --- |
+| `hailuo` | MiniMax Hailuo 02 Standard | Shortest clip is 6 s; no aspect-ratio field (follows the input image) |
+| `seedance` | Seedance 1.0 Lite | **Deprecated on fal: requests are redirected to Seedance 1.0 Pro Fast**, with different pricing |
+| `wan` | Wan 2.2 A14B | Length is set in frames (81 at 16 fps is about 5 s); fal removes it on 4 Jan 2027 |
+
+The ad builder also needs `ffmpeg` on the machine (`brew install ffmpeg`), so it runs locally or on a regular server, not on serverless hosting.
+
 If more than one key is set, `VIDEO_PROVIDER` picks which one runs new jobs (`luma`, `fal` or `mock`). Jobs already in progress keep using the provider that started them.
 
 ### 4. Run
@@ -108,3 +118,21 @@ supabase/migrations/ schema, RLS, storage buckets & policies
 ## Deploying
 
 Deploy to Vercel (or any Node host), set the same env vars, and set `NEXT_PUBLIC_SITE_URL` to the production URL. Add the production `/auth/confirm` URL to Supabase's redirect allow-list. For production email volume, configure custom SMTP in Supabase.
+
+## Axis 2 batch runner
+
+Builds the Axis 2 ads (one per product × variant) from a product list, logging every generation to `data/test-log.csv` with IDs `A2-001`, `A2-002`, …
+
+- **Variant A (baseline):** text-to-video from the shot prompts, no photo.
+- **Variant B:** image-to-video from the product photos (same prompts as A, plus the photo).
+- **Variant C:** B + the best consistency method from Axis 1. Not built: it waits for the Axis 1 results.
+
+```bash
+cp data/axis2/products.example.json data/axis2/products.json   # fill in, photos go in data/axis2/photos/
+npm run axis2 -- --dry-run                                     # plan + expected cost, spends nothing
+npm run axis2 -- --mock --classic                              # whole pipeline with fake clips/voice, spends nothing
+npm run axis2 -- --only P01,P07 --variants B --classic         # real run for the survey products
+npm run axis2 -- --fill-costs                                  # fill blank costs later if fal hadn't posted them
+```
+
+Needs `FAL_KEY` in `.env.local` and ffmpeg. The three voice services (ElevenLabs, MiniMax, Google Gemini TTS) rotate across ads (`AXIS2_TTS=elevenlabs,minimax,gemini`). Outputs land in `data/axis2/out/<product>-<variant>/`; a re-run skips clips and ads that already exist, so a stopped batch never pays twice. Costs come from fal's usage API (shared out per model and time window; see the comments in `scripts/axis2.mjs`).

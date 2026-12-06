@@ -1,4 +1,6 @@
 import "server-only";
+import { FAL_VIDEO_MODELS } from "./fal-models";
+import type { VideoModel } from "@/lib/types";
 import { ProviderError, type GenerationRequest, type GenerationState, type VideoProvider } from "./types";
 
 const QUEUE_HOST = "queue.fal.run";
@@ -15,12 +17,16 @@ type ResultResponse = { video?: { url?: string } | null; detail?: unknown };
  * and others follow this shape, so models are swapped through env vars.
  */
 export class FalProvider implements VideoProvider {
-  readonly name = "fal";
+  /** "fal" or "fal:<model>", stored on the row so each clip records its model. */
+  get name() {
+    return this.modelKey ? `fal:${this.modelKey}` : "fal";
+  }
 
   constructor(
     private readonly apiKey: string,
     private readonly textModel: string,
     private readonly imageModel: string,
+    private readonly modelKey?: VideoModel,
   ) {}
 
   private async call<T>(url: string, init?: RequestInit): Promise<T> {
@@ -49,15 +55,17 @@ export class FalProvider implements VideoProvider {
     throw new ProviderError(`Video service error (${res.status}): ${detail}`);
   }
 
-  async createGeneration({ prompt, aspectRatio, imageUrl }: GenerationRequest) {
-    const model = imageUrl ? this.imageModel : this.textModel;
-    const submitted = await this.call<SubmitResponse>(`https://${QUEUE_HOST}/${model}`, {
+  async createGeneration({ prompt, aspectRatio, imageUrl, model, overrides }: GenerationRequest) {
+    const key = model ?? this.modelKey;
+    const spec = key ? FAL_VIDEO_MODELS[key] : undefined;
+    const endpoint = spec ? (imageUrl ? spec.image : spec.text) : imageUrl ? this.imageModel : this.textModel;
+    const body = spec
+      ? spec.payload({ prompt, aspectRatio, imageUrl })
+      : { prompt, aspect_ratio: aspectRatio, ...(imageUrl && { image_url: imageUrl }) };
+
+    const submitted = await this.call<SubmitResponse>(`https://${QUEUE_HOST}/${endpoint}`, {
       method: "POST",
-      body: JSON.stringify({
-        prompt,
-        aspect_ratio: aspectRatio,
-        ...(imageUrl && { image_url: imageUrl }),
-      }),
+      body: JSON.stringify({ ...body, ...overrides }),
     });
     // The result URL identifies the job. fal returns it ready-made because
     // models with sub-paths use a shorter URL that we shouldn't guess.

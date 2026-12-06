@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { isStudy, studyClipSettled } from "@/lib/ads/study";
 import { getProvider, type GenerationState } from "@/lib/providers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isPending, type Video, type VideoRow } from "@/lib/types";
@@ -83,6 +84,13 @@ export async function syncVideo(row: VideoRow): Promise<VideoRow> {
   }
 
   if (state.status === row.status) return row;
+
+  // Merchant test: the result is logged and the file kept before the row changes.
+  if (isStudy() && (state.status === "completed" || state.status === "failed")) {
+    await studyClipSettled(row.id, state.status === "completed" ? { videoUrl: state.videoUrl } : { error: state.error }).catch((err) =>
+      console.error("[axis9] could not log a clip", err),
+    );
+  }
 
   const now = new Date().toISOString();
   let patch: Partial<VideoRow>;

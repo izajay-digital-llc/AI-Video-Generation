@@ -6,7 +6,26 @@
     "dev": "next dev --port 3001",
     "build": "next build",
     "start": "next start --port 3001",
-    "lint": "eslint"
+    "lint": "eslint",
+    "axis2": "node --conditions=react-server --env-file=.env.local scripts/axis2.mjs",
+    "axis2c": "node --conditions=react-server --env-file=.env.local scripts/axis2-c.mjs",
+    "axis1": "node --conditions=react-server --env-file=.env.local scripts/axis1.mjs",
+    "axis1:rating": "node scripts/axis1-rating.mjs",
+    "axis1:similarity": "node scripts/axis1-similarity.mjs",
+    "axis3": "node --conditions=react-server --env-file=.env.local scripts/axis3.mjs",
+    "axis3:rating": "node scripts/axis3-rating.mjs",
+    "axis4": "node --conditions=react-server --env-file=.env.local scripts/axis4.mjs",
+    "axis4:rating": "node scripts/axis4-rating.mjs",
+    "axis5": "node scripts/axis5-check.mjs",
+    "axis5:vision": "node --conditions=react-server --env-file=.env.local scripts/axis5-vision.mjs",
+    "axis6": "node --conditions=react-server --env-file=.env.local scripts/axis6.mjs",
+    "axis6:rating": "node scripts/axis6-rating.mjs",
+    "axis9": "node --conditions=react-server --env-file=.env.local scripts/axis9.mjs",
+    "axis10": "node --conditions=react-server --env-file=.env.local scripts/axis10.mjs",
+    "axis10:rating": "node scripts/axis10-rating.mjs",
+    "axis10:similarity": "node scripts/axis10-similarity.mjs",
+    "axis10:allruns": "node scripts/axis10-allruns.mjs",
+    "axis7": "node --conditions=react-server --env-file=.env.local scripts/axis7.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -22,6 +41,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",

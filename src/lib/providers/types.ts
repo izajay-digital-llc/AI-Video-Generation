@@ -1,10 +1,14 @@
-import type { AspectRatio } from "@/lib/types";
+import type { AspectRatio, VideoModel } from "@/lib/types";
 
 export type GenerationRequest = {
   prompt: string;
   aspectRatio: AspectRatio;
   /** Publicly fetchable (e.g. signed) URL of the optional starting frame. */
   imageUrl?: string;
+  /** Which research model to use (fal only). Omit for the env-configured default. */
+  model?: VideoModel;
+  /** Extra request fields that replace the model's defaults (fal only). */
+  overrides?: Record<string, unknown>;
 };
 
 export type GenerationState =

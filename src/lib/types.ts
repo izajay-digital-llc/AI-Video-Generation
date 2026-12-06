@@ -1,6 +1,9 @@
 export const ASPECT_RATIOS = ["16:9", "9:16"] as const;
 export type AspectRatio = (typeof ASPECT_RATIOS)[number];
 
+export const VIDEO_MODELS = ["hailuo", "seedance", "wan"] as const;
+export type VideoModel = (typeof VIDEO_MODELS)[number];
+
 export const VIDEO_STATUSES = ["queued", "processing", "completed", "failed"] as const;
 export type VideoStatus = (typeof VIDEO_STATUSES)[number];
 

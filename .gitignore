@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +40,54 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Axis 2 runner: generated outputs and the Client's product photos stay out of git
+data/axis2/out/
+data/axis2/out-mock/
+data/axis2/photos/
+data/test-log.mock.csv
+
+# Axis 1 runner: generated outputs, the rating pack and its key
+data/axis1/out/
+data/axis1/out-mock/
+data/axis1/rating/
+data/axis1/rating-mock/
+data/axis1/rating-key.csv
+data/axis1/rating-key-mock.csv
+
+# Axis 3 runner: generated outputs, the rating pack and its key
+data/axis3/out/
+data/axis3/out-mock/
+data/axis3/rating/
+data/axis3/rating-mock/
+data/axis3/rating-key.csv
+data/axis3/rating-key-mock.csv
+
+# Copies prepared for the Client's Drive folder
+data/drive-upload/
+
+# Axis 2 rating pack and key
+data/axis2/rating/
+data/axis2/rating-key.csv
+
+# Axis 4 variants and Axis 5 check results
+data/axis4/out/
+data/axis5/
+data/axis4/superseded/
+data/axis4/rating/
+data/axis4/rating-key.csv
+
+# Axis 6 and 7 generated outputs
+data/axis6/out/
+data/axis6/rating/
+data/axis6/rating-key.csv
+data/axis7/photos/
+data/axis7/out/
+data/axis7/trial/
+data/axis6/out-mock/
+data/axis7/out-mock/
+data/axis10/out/
+data/axis10/out-mock/
+data/axis10/rating/
+data/axis10/rating-key.csv
+data/axis9/

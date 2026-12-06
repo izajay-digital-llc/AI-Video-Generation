@@ -3,6 +3,7 @@ import { FalProvider } from "./fal";
 import { LumaProvider } from "./luma";
 import { MockProvider } from "./mock";
 import type { VideoProvider } from "./types";
+import { VIDEO_MODELS, type VideoModel } from "@/lib/types";
 
 export * from "./types";
 
@@ -20,8 +21,11 @@ function defaultProvider() {
  * Returns the provider for new jobs, or — given a name stored on a row — the
  * one that created that job, so switching providers never strands old jobs.
  */
-export function getProvider(name?: string): VideoProvider {
-  const selected = name ?? defaultProvider();
+export function getProvider(name?: string, model?: VideoModel): VideoProvider {
+  // Rows store "fal:<model>"; a requested research model forces fal.
+  const [selected, stored] = (name ?? (model ? "fal" : defaultProvider())).split(":");
+  const isModel = (v?: string): v is VideoModel => (VIDEO_MODELS as readonly string[]).includes(v ?? "");
+  const modelKey = model ?? (isModel(stored) ? stored : undefined);
 
   switch (selected) {
     case "luma": {
@@ -36,6 +40,7 @@ export function getProvider(name?: string): VideoProvider {
         key,
         process.env.FAL_TEXT_MODEL || FAL_DEFAULT_TEXT_MODEL,
         process.env.FAL_IMAGE_MODEL || FAL_DEFAULT_IMAGE_MODEL,
+        modelKey,
       );
     }
     case "mock":
